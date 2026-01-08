@@ -1,0 +1,6 @@
+{
+    "name": "bit/basiccoreinspector",
+    "description": "Basic implementation of CoreProtect in MCPE",
+    "type": "project",
+    "require": {}
+}

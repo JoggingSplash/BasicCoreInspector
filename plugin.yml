@@ -1,0 +1,8 @@
+---
+name: CoreInspector
+description: Replicate from Java Core Inspector!
+api: 5.0.0
+version: "1.0.0"
+main: cisco\ci\CoreInspector
+author: cisco
+...
