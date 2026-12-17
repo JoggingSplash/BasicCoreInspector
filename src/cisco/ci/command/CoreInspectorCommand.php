@@ -5,6 +5,7 @@ namespace cisco\ci\command;
 use cisco\ci\action\BlockDataAction;
 use cisco\ci\CoreInspector;
 use cisco\ci\inspector\PlayerInspectorEntryHandler;
+use cisco\ci\utils\ActionUtils;
 use cosmicpe\blockdata\world\BlockDataWorldManager;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
@@ -34,31 +35,32 @@ final class CoreInspectorCommand extends Command {
         $player = $sender->getName();
 
         if(!isset($args[0])) {
-            // Message
-            if($inspector->exist($player)){
-                $inspector->remove($player);
-                $sender->sendMessage(TextFormat::AQUA . "Just removed core inspector mode.");
-            } else {
+            $entry = $inspector->getEntry($player);
+            if($entry === null) {
                 $inspector->add($player);
                 $sender->sendMessage(TextFormat::AQUA . "Just activated core inspector mode! Use /co i (page) when you select the block.");
+            }else {
+                $inspector->remove($player);
+                $sender->sendMessage(TextFormat::AQUA . "Just removed core inspector mode.");
             }
-
             return;
         }
 
         switch (strtolower($args[0])) {
             case "i":
             case "inspector":
-                if(!$inspector->has($player)){
+                $pos = $inspector->getEntry($player);
+
+                if($pos === null || !$pos->hasBlockSelected()){
                     $sender->sendMessage(TextFormat::AQUA . "No block data selected! Use /co");
                     return;
                 }
 
-                $pos = $inspector->get($player);
+                $position = ActionUtils::assumeNotNull($pos->getPosition());
 
                 $block_data = $this->block_data_world_manager
-                    ->get($pos->getWorld())
-                    ->getBlockDataAt($pos->x, $pos->y, $pos->z);
+                    ->get(ActionUtils::assumeNotNull($position->getWorld()))
+                    ->getBlockDataAt($position->x, $position->y, $position->z);
 
                 if(!$block_data instanceof BlockDataAction){
                     $sender->sendMessage(TextFormat::RED . "Error loading block data entry");

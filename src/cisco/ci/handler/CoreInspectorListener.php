@@ -25,6 +25,7 @@ use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\inventory\transaction\action\SlotChangeAction;
 use pocketmine\item\ItemTypeIds;
+use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\TextFormat;
 use pocketmine\utils\Utils;
 
@@ -50,19 +51,22 @@ final class CoreInspectorListener implements Listener {
         $block = $event->getBlock();
         $pos = $block->getPosition();
 
-        if($event->getAction() === PlayerInteractEvent::RIGHT_CLICK_BLOCK && $event->getItem()->getTypeId() === ItemTypeIds::STICK && $this->players_with_inspector_mode->exist($player->getName())) {
-            $block_data = $this->block_data_world_manager->get($pos->getWorld())->getBlockDataAt($pos->x, $pos->y, $pos->z);
-            $event->cancel();
+        if($event->getAction() === PlayerInteractEvent::RIGHT_CLICK_BLOCK && $event->getItem()->getTypeId() === ItemTypeIds::STICK) {
+            $entry = $this->players_with_inspector_mode->getEntry($player);
 
-            if(!$block_data instanceof BlockDataAction) {
-                $player->sendMessage(TextFormat::RED . "This block has no history.");
+            if($entry !== null){
+                $block_data = $this->block_data_world_manager->get($pos->getWorld())->getBlockDataAt($pos->x, $pos->y, $pos->z);
+                $event->cancel();
+
+                if(!$block_data instanceof BlockDataAction) {
+                    $player->sendMessage(TextFormat::RED . "This block has no history.");
+                    return;
+                }
+
+                $entry->selectBlock($block);
+                $player->sendMessage(TextFormat::AQUA . "Selected block at $pos.");
                 return;
             }
-
-            $this->players_with_inspector_mode->position($player->getName(), $pos);
-            $player->sendMessage(TextFormat::AQUA . "Selected block at $pos.");
-
-            return;
         }
 
         if($event->isCancelled()){
@@ -70,18 +74,14 @@ final class CoreInspectorListener implements Listener {
         }
 
         if($block instanceof Door || $block instanceof Trapdoor || $block instanceof FenceGate){
-            Utils::assumeNotFalse(method_exists($block, "isOpen"), "API Changes");
+            method_exists($block, "isOpen") || throw new AssumptionFailedError("api changes");
 
             $block_data_world = $this->block_data_world_manager->get($pos->getWorld());
-            $block_data = $block_data_world->getBlockDataAt($pos->x, $pos->y, $pos->z);
-
-            $action = ActionUtils::wrapAction(new BlockDataActionOpenDoor(
+            $block_data_world->setBlockDataAt($pos->x, $pos->y, $pos->z, ActionUtils::wrapAction(new BlockDataActionOpenDoor(
                 $player->getName(),
                 time(),
                 $block->isOpen()
-            ), $block_data);
-
-            $block_data_world->setBlockDataAt($pos->x, $pos->y, $pos->z, $action);
+            ), $block_data_world->getBlockDataAt($pos->x, $pos->y, $pos->z)));
         }
     }
 
@@ -94,14 +94,11 @@ final class CoreInspectorListener implements Listener {
         $block = $event->getBlock();
         $position = $block->getPosition();
         $block_data_world = $this->block_data_world_manager->get($position->getWorld());
-        $block_data = $block_data_world->getBlockDataAt($position->x, $position->y, $position->z);
-
-        $action = ActionUtils::wrapAction(new BlockDataActionBreak(
+        $block_data_world->setBlockDataAt($position->x, $position->y, $position->z, ActionUtils::wrapAction(new BlockDataActionBreak(
             $player,
             time(),
             $block->getName()
-        ), $block_data);
-        $block_data_world->setBlockDataAt($position->x, $position->y, $position->z, $action);
+        ), $block_data_world->getBlockDataAt($position->x, $position->y, $position->z)));
     }
 
     /**
@@ -114,15 +111,12 @@ final class CoreInspectorListener implements Listener {
         foreach($event->getTransaction()->getBlocks() as [$x, $y, $z, $block]){
             $position = $block->getPosition();
             $block_data_world = $this->block_data_world_manager->get($position->getWorld());
-            $block_data = $block_data_world->getBlockDataAt($x, $y, $z);
 
-            $action = ActionUtils::wrapAction(new BlockDataActionPlace(
+            $block_data_world->setBlockDataAt($x, $y, $z, ActionUtils::wrapAction(new BlockDataActionPlace(
                 $player,
                 time(),
                 $block->getName()
-            ), $block_data);
-
-            $block_data_world->setBlockDataAt($x, $y, $z, $action);
+            ), $block_data_world->getBlockDataAt($x, $y, $z)));
         }
     }
 
@@ -135,14 +129,12 @@ final class CoreInspectorListener implements Listener {
         $player = $transaction->getSource()->getName();
 
         foreach($transaction->getActions() as $action){
-            // No valid.
             if(!$action instanceof SlotChangeAction){
                 continue;
             }
 
             $inventory = $action->getInventory();
 
-            // No valid.
             if(!$inventory instanceof BlockInventory){
                 continue;
             }

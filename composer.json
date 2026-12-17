@@ -1,6 +1,19 @@
 {
-    "name": "bit/basiccoreinspector",
-    "description": "Basic implementation of CoreProtect in MCPE",
+    "name": "cisco/core-inspector-pm",
+    "description": "A basic implementation of Core Inspector in PocketMine-MP",
     "type": "project",
-    "require": {}
+    "require": {
+        "ext-leveldb": "^0.2.1 || ^0.3.0"
+    },
+    "require-dev": {
+        "axolotl-pm/pocketmine-mp": "^5.53"
+    },
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "cisco\\ci\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": false
 }

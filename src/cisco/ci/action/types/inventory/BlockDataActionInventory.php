@@ -5,6 +5,7 @@ namespace cisco\ci\action\types\inventory;
 use cisco\ci\action\BlockDataAction;
 use pocketmine\item\Item;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\Utils;
 
 abstract class BlockDataActionInventory extends BlockDataAction {
@@ -53,7 +54,7 @@ abstract class BlockDataActionInventory extends BlockDataAction {
             ->setInt(self::TAG_ITEM_COUNT, $this->item_count);
 
         $item = $this->item;
-        $item = Utils::assumeNotFalse($item->isNull() ? false : $item);
+        !$item->isNull() || throw new AssumptionFailedError("Item must not be air when encoding");
         return $nbt->setTag(self::TAG_ITEM, $item->nbtSerialize());
     }
 

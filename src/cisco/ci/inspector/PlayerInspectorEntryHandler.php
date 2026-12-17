@@ -2,14 +2,13 @@
 
 namespace cisco\ci\inspector;
 
-use pocketmine\utils\AssumptionFailedError;
-use pocketmine\world\Position;
+use pocketmine\player\Player;
 
 final class PlayerInspectorEntryHandler
 {
 
     /**
-     * @var array<string, Position|bool|null>
+     * @var array<string, PlayerInspectorEntry>
      */
     protected array $players_with_inspector_mode = [];
 
@@ -17,22 +16,12 @@ final class PlayerInspectorEntryHandler
 
     }
 
-
     /**
-     * @param string $player
+     * @param Player $player
      * @return void
      */
-    public function add(string $player): void    {
-        $this->players_with_inspector_mode[strtolower($player)] = true;
-    }
-
-    /**
-     * @param string $player
-     * @param Position $position
-     * @return void
-     */
-    public function position(string $player, Position $position): void {
-        $this->players_with_inspector_mode[strtolower($player)] = $position;
+    public function add(Player $player): void    {
+        $this->players_with_inspector_mode[strtolower($player->getName())] = new PlayerInspectorEntry($player);
     }
 
     /**
@@ -43,28 +32,11 @@ final class PlayerInspectorEntryHandler
         unset($this->players_with_inspector_mode[strtolower($player)]);
     }
 
-    /**
-     * @param string $player
-     * @return bool
-     */
-    public function has(string $player): bool {
-        $k = $this->players_with_inspector_mode[strtolower($player)] ?? null;
-        return $k instanceof Position;
-    }
+    public function getEntry(Player|string $player): ?PlayerInspectorEntry {
+        if($player instanceof Player){
+            $player = $player->getName();
+        }
 
-    /**
-     * @param string $player
-     * @return bool
-     */
-    public function exist(string $player): bool {
-        return isset($this->players_with_inspector_mode[strtolower($player)]);
-    }
-
-    /**
-     * @param string $player
-     * @return Position
-     */
-    public function get(string $player): Position {
-        return $this->players_with_inspector_mode[strtolower($player)] ?? throw new AssumptionFailedError("Not expected to be null");
+        return $this->players_with_inspector_mode[strtolower($player)] ?? null;
     }
 }

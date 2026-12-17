@@ -6,5 +6,23 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'Cisco\\BasicCoreInspector\\' => array($baseDir . '/src'),
+    'raklib\\server\\ipc\\' => array($vendorDir . '/pocketmine/raklib-ipc/src'),
+    'raklib\\' => array($vendorDir . '/pocketmine/raklib/src'),
+    'pocketmine\\xoroshiro128pp\\' => array($vendorDir . '/axolotl-pm/xoroshiro128pp/src'),
+    'pocketmine\\utils\\' => array($vendorDir . '/pocketmine/binaryutils/src'),
+    'pocketmine\\snooze\\' => array($vendorDir . '/pocketmine/snooze/src'),
+    'pocketmine\\network\\mcpe\\protocol\\' => array($vendorDir . '/axolotl-pm/bedrock-protocol/src'),
+    'pocketmine\\nethernet\\' => array($vendorDir . '/axolotl-pm/nethernet/src'),
+    'pocketmine\\nbt\\' => array($vendorDir . '/pocketmine/nbt/src'),
+    'pocketmine\\math\\' => array($vendorDir . '/pocketmine/math/src'),
+    'pocketmine\\errorhandler\\' => array($vendorDir . '/pocketmine/errorhandler/src'),
+    'pocketmine\\color\\' => array($vendorDir . '/pocketmine/color/src'),
+    'pocketmine\\' => array($vendorDir . '/axolotl-pm/pocketmine-mp/src', $vendorDir . '/axolotl-pm/pocketmine-mp/generated'),
+    'cisco\\ci\\' => array($baseDir . '/src'),
+    'Symfony\\Component\\Filesystem\\' => array($vendorDir . '/symfony/filesystem'),
+    'Ramsey\\Uuid\\' => array($vendorDir . '/ramsey/uuid/src'),
+    'Ramsey\\Collection\\' => array($vendorDir . '/ramsey/collection/src'),
+    'DaveRandom\\CallbackValidator\\' => array($vendorDir . '/pocketmine/callback-validator/src'),
+    'Brick\\Math\\' => array($vendorDir . '/brick/math/src'),
+    'Ahc\\Json\\' => array($vendorDir . '/adhocore/json-comment/src'),
 );

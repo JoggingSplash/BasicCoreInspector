@@ -5,6 +5,8 @@ namespace cisco\ci\utils;
 use cisco\ci\action\BlockDataAction;
 use cisco\ci\action\types\BlockDataActionBatch;
 use cosmicpe\blockdata\BlockData;
+use pocketmine\utils\AssumptionFailedError;
+
 
 final class ActionUtils {
 
@@ -42,6 +44,18 @@ final class ActionUtils {
         );
     }
 
+
+    /**
+     * @template TValue
+     * @param TValue|null $value
+     * @return TValue
+     */
+    static public function assumeNotNull(mixed $value): mixed {
+        if($value === null){
+            throw new AssumptionFailedError("Value must not be null");
+        }
+        return $value;
+    }
 
     /**
      * @param int $second

@@ -19,9 +19,9 @@ class BlockDataActionInventoryPlace extends BlockDataActionInventory {
         $identifier = $nbt->getString(self::TAG_BLOCK_DATA_ACTOR_IDENTIFIER);
         $timestamp = $nbt->getLong(self::TAG_BLOCK_DATA_ACTION_TIMESTAMP);
         $item_count = $nbt->getInt(self::TAG_ITEM_COUNT);
-        $item_tag = $nbt->getCompoundTag(self::TAG_ITEM) ?? throw new AssumptionFailedError();
-
+        $item_tag = $nbt->getCompoundTag(self::TAG_ITEM); // it already throws on it
         $item = Item::nbtDeserialize($item_tag);
+        !$item->isNull() || throw new AssumptionFailedError("item decode has became air (WTF)");
         return new BlockDataActionInventoryPlace($identifier, $timestamp, $item, $item_count);
     }
 
