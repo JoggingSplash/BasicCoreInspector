@@ -11,7 +11,7 @@
     "license": "MIT",
     "autoload": {
         "psr-4": {
-            "cisco\\ci\\": "src/"
+            "cisco\\ci\\": "src/cisco/ci"
         }
     },
     "minimum-stability": "stable",
